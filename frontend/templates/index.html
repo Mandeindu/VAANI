@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08152b">
+    <title>VAANI | Speak. Report. Resolve.</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="site-header">
+    <a href="{{ url_for('home') }}" class="brand">
+        <span class="brand-mark">🎙</span>
+        <span class="brand-copy">
+            <strong>VAANI</strong>
+            <small>Speak. Report. Resolve.</small>
+        </span>
+        <span class="portal-badge"><i></i> AI CIVIC VOICE PORTAL</span>
+    </a>
+
+    <nav class="main-nav">
+        <a href="#reportSection">Report Issue</a>
+        <a href="#trackingSection">Track Status</a>
+        <a href="{{ url_for('admin_login') }}" class="admin-login-btn">
+            <span>♙</span> Admin Login
+        </a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="hero">
+
+        <div class="hero-stat">
+            <span class="stat-dot"></span>
+            A smarter way to report civic issues
+        </div>
+
+        <h1>Welcome to VAANI</h1>
+        <h2>Your voice can make a difference.</h2>
+
+        <p class="hero-description">
+            Report civic issues effortlessly in your native language using AI-powered voice recognition.
+        </p>
+
+        <div class="language-area">
+            <label>
+                <span>文</span> SELECT YOUR LANGUAGE
+            </label>
+
+            <div class="language-options" role="group" aria-label="Select your language">
+                <button type="button" class="language-option active" data-language="en-IN">English</button>
+                <button type="button" class="language-option" data-language="hi-IN">हिंदी (Hindi)</button>
+                <button type="button" class="language-option" data-language="te-IN">తెలుగు (Telugu)</button>
+            </div>
+
+            <select id="language" class="language-select-hidden" aria-label="Speech recognition language">
+                <option value="en-IN" selected>English</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="te-IN">Telugu</option>
+            </select>
+        </div>
+
+        <div class="voice-section">
+            <div class="voice-halo">
+                <button type="button" id="micButton" class="mic-orb" aria-pressed="false">
+                    <span class="mic-icon">🎙</span>
+                    <span class="mic-title">Tap and Speak</span>
+                    <span class="mic-subtitle">AI Voice Ready</span>
+                </button>
+            </div>
+
+            <p id="status" class="voice-status" aria-live="polite">
+                Click the microphone and speak your complaint.
+            </p>
+
+            <p id="voicePreview" class="voice-preview" aria-live="polite"></p>
+        </div>
+
+        <div class="hero-hint">
+            Click the microphone and speak your complaint — e.g.,
+            <em>"Overflowing garbage bin near Jubilee Hills Checkpost"</em>
+        </div>
+
+        <a href="#reportSection" class="scroll-down" aria-label="Go to complaint form">↓</a>
+    </section>
+
+
+    <section class="workspace" aria-label="VAANI complaint portal">
+
+        <section class="panel report-panel" id="reportSection">
+
+            <div class="panel-heading">
+                <div class="heading-icon">＋</div>
+                <div>
+                    <h2>Report a Civic Issue</h2>
+                    <p>Voice-assisted or manual grievance registration</p>
+                </div>
+                <span class="heading-chip">✧ Voice enabled</span>
+            </div>
+
+            <div class="panel-content">
+
+                <div class="section-title-row">
+                    <h3>What would you like to report?</h3>
+                    <span class="selection-indicator" id="selectedCategory">
+                        No category selected
+                    </span>
+                </div>
+
+                <div class="categories">
+
+                    <button type="button" class="category category-garbage" data-category="Garbage">
+                        <span class="category-icon">▤</span>
+                        <span class="category-copy">
+                            <strong>Garbage &amp; Sanitation</strong>
+                            <small>Uncollected waste, overflowing bins</small>
+                            <em>Waste management</em>
+                        </span>
+                    </button>
+
+                    <button type="button" class="category category-roads" data-category="Potholes">
+                        <span class="category-icon">▧</span>
+                        <span class="category-copy">
+                            <strong>Potholes &amp; Road Damage</strong>
+                            <small>Broken asphalt, damaged roads</small>
+                            <em>Road maintenance</em>
+                        </span>
+                    </button>
+
+                    <button type="button" class="category category-water" data-category="Water Leakage">
+                        <span class="category-icon">♧</span>
+                        <span class="category-copy">
+                            <strong>Water Leakage &amp; Supply</strong>
+                            <small>Burst pipelines, water leakage</small>
+                            <em>Water supply</em>
+                        </span>
+                    </button>
+
+                    <button type="button" class="category category-lights" data-category="Streetlights">
+                        <span class="category-icon">☼</span>
+                        <span class="category-copy">
+                            <strong>Streetlights &amp; Electrical</strong>
+                            <small>Dark streets, lights not working</small>
+                            <em>Electrical maintenance</em>
+                        </span>
+                    </button>
+
+                </div>
+
+                <div class="description-heading">
+                    <label for="complaintText">Your Complaint Description</label>
+                    <span>Describe the issue clearly</span>
+                </div>
+
+                <textarea id="complaintText" rows="5" maxlength="2000"
+                    placeholder="Your spoken complaint will appear here. You can also type or edit it manually."></textarea>
+
+                <div class="form-divider"></div>
+
+                <div class="submit-heading">
+                    <div>
+                        <h3>Submit Your Complaint</h3>
+                        <p>Share your details so the complaint can be registered.</p>
+                    </div>
+                    <span class="secure-note">● Secure submission</span>
+                </div>
+
+                <form id="complaintForm" enctype="multipart/form-data">
+
+                    <input type="hidden" id="categoryInput" name="category">
+
+                    <div class="field-group">
+                        <label for="mobileNumber">Mobile Number <span class="required">*</span></label>
+                        <div class="phone-input">
+                            <span class="country-code">IN&nbsp; +91</span>
+                            <input type="tel" id="mobileNumber" name="mobile_number"
+                                placeholder="Enter your 10-digit mobile number"
+                                pattern="[6-9][0-9]{9}" maxlength="10" minlength="10"
+                                inputmode="numeric" autocomplete="tel" required>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="upload-label-row">
+                            <label for="imageUpload">Upload Complaint Photograph</label>
+                            <span class="optional-label">Optional</span>
+                        </div>
+
+                        <div class="upload-box">
+                            <span class="upload-icon">▧</span>
+                            <label for="imageUpload" class="upload-action">Choose a photo</label>
+                            <span class="upload-help">PNG, JPG or WEBP · Max 5 MB</span>
+                            <input type="file" id="imageUpload" name="image"
+                                accept="image/png,image/jpeg,image/webp">
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="latitude" name="latitude">
+                    <input type="hidden" id="longitude" name="longitude">
+
+                    <div class="location-box">
+                        <button type="button" id="locationButton" class="location-button">
+                            ⌖ &nbsp; Share My Location
+                        </button>
+                        <p id="locationStatus" class="location-status">Location not added</p>
+                    </div>
+
+                    <button type="submit" id="submitButton" class="primary-button">
+                        Submit Complaint <span>➤</span>
+                    </button>
+                </form>
+
+                <div id="submissionResult" class="submission-result" aria-live="polite"></div>
+            </div>
+        </section>
+
+
+        <aside class="right-column">
+
+            <section class="panel tracking-panel" id="trackingSection">
+                <div class="panel-heading">
+                    <div class="heading-icon cyan-icon">◎</div>
+                    <div>
+                        <h2>Track Your Complaint</h2>
+                        <p>Check the latest status of your submission</p>
+                    </div>
+                </div>
+
+                <div class="panel-content">
+                    <p class="tracking-intro">
+                        Already submitted a complaint? Enter your complaint ID to check its current resolution status.
+                    </p>
+
+                    <form id="trackForm">
+                        <label for="complaintIdInput">ENTER COMPLAINT ID</label>
+                        <input type="text" id="complaintIdInput"
+                            placeholder="Example: VAANI-BC76F945"
+                            autocomplete="off" required>
+
+                        <button type="submit" id="trackButton" class="primary-button track-button">
+                            ⌕ &nbsp; Track Complaint
+                        </button>
+                    </form>
+
+                    <div id="trackingResult" class="tracking-result" aria-live="polite"></div>
+                </div>
+            </section>
+
+
+            <section class="panel intelligence-panel">
+                <div class="intelligence-heading">
+                    <span class="intelligence-badge">✧ &nbsp; ABOUT VAANI</span>
+                    <span class="how-link">How it works</span>
+                </div>
+
+                <div class="intelligence-item">
+                    <span class="intelligence-icon">〰</span>
+                    <div>
+                        <h3>Multilingual Voice Input</h3>
+                        <p>Speak your civic concern in English, Hindi or Telugu. Review and edit the recognized text before submitting.</p>
+                    </div>
+                </div>
+
+                <div class="intelligence-item">
+                    <span class="intelligence-icon">✧</span>
+                    <div>
+                        <h3>Complaint Categorization</h3>
+                        <p>Keyword-based detection helps identify the issue category, which you can also choose manually.</p>
+                    </div>
+                </div>
+
+                <div class="intelligence-item">
+                    <span class="intelligence-icon">⌖</span>
+                    <div>
+                        <h3>Location Sharing</h3>
+                        <p>Add your current coordinates to provide location context for your complaint.</p>
+                    </div>
+                </div>
+
+                <div class="intelligence-item">
+                    <span class="intelligence-icon">✓</span>
+                    <div>
+                        <h3>Complaint Tracking</h3>
+                        <p>Use your complaint ID to retrieve the latest status recorded by the VAANI system.</p>
+                    </div>
+                </div>
+            </section>
+
+        </aside>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-brand">
+        <strong>VAANI</strong>
+        <span>Speak. Report. Resolve.</span>
+    </div>
+    <p>VAANI © 2026 <span>•</span> A voice for better civic services</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

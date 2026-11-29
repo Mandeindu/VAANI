@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token"
+          content="{{ csrf_token() }}">
+
+    <title>VAANI | Admin Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+</head>
+
+<body class="dashboard-page">
+
+    <!-- HEADER -->
+
+    <header class="admin-header">
+
+        <div>
+            <h2>VAANI</h2>
+            <p>Administration Dashboard</p>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('admin_logout') }}">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}">
+
+            <button type="submit"
+                    class="logout-button">
+                Logout
+            </button>
+
+        </form>
+
+    </header>
+
+
+    <main class="dashboard-container">
+
+        <!-- WELCOME -->
+
+        <section class="welcome-section">
+
+            <h1>Admin Dashboard</h1>
+
+            <p>
+                Monitor and manage civic complaints.
+            </p>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card total-card">
+                <span>Total Complaints</span>
+                <h2 id="totalCount">0</h2>
+            </div>
+
+            <div class="stat-card submitted-card">
+                <span>Submitted</span>
+                <h2 id="submittedCount">0</h2>
+            </div>
+
+            <div class="stat-card progress-card">
+                <span>In Progress</span>
+                <h2 id="progressCount">0</h2>
+            </div>
+
+            <div class="stat-card resolved-card">
+                <span>Resolved</span>
+                <h2 id="resolvedCount">0</h2>
+            </div>
+
+        </section>
+
+
+        <!-- COMPLAINT MANAGEMENT -->
+
+        <section class="complaints-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Manage Complaints</h2>
+
+                    <p>
+                        View and update submitted civic complaints.
+                    </p>
+                </div>
+
+                <button type="button"
+                        id="refreshButton">
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTER -->
+
+            <div class="filters">
+
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search by complaint ID or description..."
+                    aria-label="Search complaints">
+
+                <select
+                    id="categoryFilter"
+                    aria-label="Filter by category">
+
+                    <option value="">All Categories</option>
+                    <option value="Garbage">Garbage</option>
+                    <option value="Potholes">Potholes</option>
+                    <option value="Water Leakage">Water Leakage</option>
+                    <option value="Streetlights">Streetlights</option>
+
+                </select>
+
+                <select
+                    id="statusFilter"
+                    aria-label="Filter by status">
+
+                    <option value="">All Statuses</option>
+                    <option value="Submitted">Submitted</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+
+                </select>
+
+                <button
+                    type="button"
+                    id="clearFiltersButton">
+                    Clear Filters
+                </button>
+
+            </div>
+
+
+            <p id="complaintCount"
+               aria-live="polite">
+                Showing 0 of 0 complaints
+            </p>
+
+            <p id="dashboardMessage"
+               aria-live="polite"></p>
+
+
+            <!-- COMPLAINT TABLE -->
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Complaint ID</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Image</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="complaintsTableBody">
+
+                        <tr>
+                            <td colspan="6">
+                                Loading complaints...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- NOTIFICATION HISTORY -->
+
+        <section class="notifications-section">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Notification History</h2>
+
+                    <p>
+                        Track SMS notifications created for complaint status updates.
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="refreshNotificationsButton">
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+
+            <p id="notificationMessage"
+               aria-live="polite">
+                Loading notifications...
+            </p>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Complaint ID</th>
+                            <th>Mobile Number</th>
+                            <th>Message</th>
+                            <th>Type</th>
+                            <th>Delivery Status</th>
+                            <th>Date &amp; Time</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="notificationsTableBody">
+
+                        <tr>
+                            <td colspan="6">
+                                Loading notifications...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- COMPLAINT DETAILS MODAL -->
+
+    <div id="complaintModal"
+         class="complaint-modal"
+         hidden>
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <div>
+                    <h2>Complaint Details</h2>
+                    <p>Complete complaint information</p>
+                </div>
+
+                <button
+                    type="button"
+                    id="closeModal"
+                    class="close-modal"
+                    aria-label="Close">
+                    &times;
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <p>
+                    <strong>Complaint ID:</strong>
+                    <span id="modalComplaintId"></span>
+                </p>
+
+                <p>
+                    <strong>Category:</strong>
+                    <span id="modalCategory"></span>
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                </p>
+
+                <div
+                    id="modalDescription"
+                    class="modal-description">
+                </div>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span id="modalStatus"></span>
+                </p>
+
+
+                <!-- IMAGE -->
+
+                <div class="modal-image-section">
+
+                    <strong>Uploaded Photograph</strong>
+
+                    <img
+                        id="modalImage"
+                        src=""
+                        alt="Complaint photograph"
+                        hidden>
+
+                    <p id="modalNoImage" hidden>
+                        No photograph uploaded.
+                    </p>
+
+                </div>
+
+
+                <!-- LOCATION -->
+
+                <div class="modal-location-section">
+
+                    <strong>Complaint Location</strong>
+
+                    <p id="modalCoordinates"></p>
+
+                    <a
+                        id="modalMapLink"
+                        href="#"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        hidden>
+                        View on Google Maps
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <footer class="admin-footer">
+        VAANI © 2026 | Admin Management System
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="{{ url_for(
+        'static',
+        filename='js/admin.js'
+    ) }}"></script>
+
+</body>
+</html>
