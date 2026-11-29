@@ -1,0 +1,25 @@
+
+services:
+  vaani:
+    build: .
+    container_name: vaani-app
+
+    ports:
+      - "5000:5000"
+
+    env_file:
+      - .env
+
+    environment:
+      VAANI_ENV: production
+      VAANI_DATA_DIR: /app/data
+      VAANI_COOKIE_SECURE: "false"
+      VAANI_LIMITER_STORAGE_URI: memory://
+
+    volumes:
+      - vaani_data:/app/data
+
+    restart: unless-stopped
+
+volumes:
+  vaani_data:
